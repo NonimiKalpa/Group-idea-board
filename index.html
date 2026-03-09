@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Idea Board</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f7fa;
+            --accent-color: #34c759;
+            --danger-color: #ff3b30;
+            --text-color: #333;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e1e4e8;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+
+        .btn-secondary {
+            background-color: #e4e6eb;
+            color: #4b4b4b;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d8dadf;
+        }
+
+        .error-msg {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .stats {
+            margin: 20px 0;
+            padding: 12px;
+            background: var(--secondary-color);
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: 600;
+            color: #555;
+        }
+
+        #idea-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .idea-item {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 12px;
+            border-left: 6px solid var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .idea-text {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .suggested-by {
+            font-size: 0.9rem;
+            color: #888;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #aaa;
+            font-size: 0.9rem;
+            text-align: center;
+            padding-bottom: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #bbb;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Group Idea Board</h1>
+            <p>Collaborate and share your vision</p>
+        </header>
+
+        <!-- Member Management Section -->
+        <div class="section">
+            <h2>1. Manage Members</h2>
+            <div class="input-row">
+                <input type="text" id="member-name-input" placeholder="Enter new member name..." aria-label="Member name">
+                <button class="btn-primary" id="add-member-btn">Add Member</button>
+            </div>
+        </div>
+
+        <!-- Idea Submission Section -->
+        <div class="section">
+            <h2>2. Post an Idea</h2>
+            <div class="input-row">
+                <select id="member-select" aria-label="Select member">
+                    <option value="" disabled selected>Select a member...</option>
+                    <option value="Nimal">Nimal</option>
+                    <option value="Amal">Amal</option>
+                    <option value="Kamal">Kamal</option>
+                    <option value="Sunimal">Sunimal</option>
+                    <option value="Ruwan">Ruwan</option>
+                </select>
+            </div>
+            <div class="input-row">
+                <input type="text" id="idea-input" placeholder="Type your idea here..." aria-label="Idea input">
+            </div>
+            
+            <div id="status-message" class="error-msg">This member already added an idea</div>
+            
+            <div class="input-row">
+                <button class="btn-primary full-width" id="add-idea-btn">Add Idea</button>
+                <button class="btn-secondary" id="clear-btn">Clear Input</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            Total Ideas Shared: <span id="total-count">0</span>
+        </div>
+
+        <ul id="idea-list">
+            <li class="empty-state">No ideas posted yet.</li>
+        </ul>
+    </div>
+
+    <footer>
+        Group Idea Board Project &copy; 2026
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elements
+            const memberNameInput = document.getElementById('member-name-input');
+            const addMemberBtn = document.getElementById('add-member-btn');
+            const memberSelect = document.getElementById('member-select');
+            const ideaInput = document.getElementById('idea-input');
+            const addIdeaBtn = document.getElementById('add-idea-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const ideaList = document.getElementById('idea-list');
+            const totalCountSpan = document.getElementById('total-count');
+            const statusMsg = document.getElementById('status-message');
+
+            // State - Initializing with default names
+            const members = new Set(["Nimal", "Amal", "Kamal", "Sunimal", "Ruwan"]);
+            const submittedMembers = new Set();
+            let totalIdeas = 0;
+
+            // Logic: Add Member
+            function addMember() {
+                const name = memberNameInput.value.trim();
+                if (name === "") {
+                    alert("Please enter a name.");
+                    return;
+                }
+                if (members.has(name)) {
+                    alert("This member is already in the list.");
+                    return;
+                }
+
+                members.add(name);
+                
+                // Add to dropdown
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                memberSelect.appendChild(option);
+
+                memberNameInput.value = "";
+                memberNameInput.focus();
+            }
+
+            // Logic: Add Idea
+            function addIdea() {
+                const memberName = memberSelect.value;
+                const ideaText = ideaInput.value.trim();
+
+                // Validation
+                if (!memberName) {
+                    alert("Please select a member first!");
+                    return;
+                }
+                if (ideaText === "") {
+                    alert("Please type an idea!");
+                    return;
+                }
+
+                // Constraint Check: One idea per member
+                if (submittedMembers.has(memberName)) {
+                    statusMsg.style.display = 'block';
+                    setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
+                    return;
+                }
+
+                // Success Path
+                statusMsg.style.display = 'none';
+                
+                // Remove empty state
+                const emptyState = ideaList.querySelector('.empty-state');
+                if (emptyState) ideaList.innerHTML = '';
+
+                // Create Item
+                const li = document.createElement('li');
+                li.className = 'idea-item';
+                li.innerHTML = `
+                    <span class="idea-text">${ideaText}</span>
+                    <span class="suggested-by">&mdash; suggested by ${memberName}</span>
+                `;
+
+                ideaList.prepend(li);
+                
+                // Update State
+                submittedMembers.add(memberName);
+                totalIdeas++;
+                totalCountSpan.textContent = totalIdeas;
+
+                // Reset Fields
+                ideaInput.value = "";
+                memberSelect.selectedIndex = 0;
+            }
+
+            function clearInput() {
+                ideaInput.value = "";
+                memberNameInput.value = "";
+                memberSelect.selectedIndex = 0;
+                statusMsg.style.display = 'none';
+            }
+
+            // Listeners
+            addMemberBtn.addEventListener('click', addMember);
+            addIdeaBtn.addEventListener('click', addIdea);
+            clearBtn.addEventListener('click', clearInput);
+
+            // Enter key shortcuts
+            memberNameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addMember();
+            });
+            ideaInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addIdea();
+            });
+        });
+    </script>
+</body>
+</html>
